@@ -12,8 +12,6 @@ import io.reconquest.carcosa.lib.Carcosa
 import io.reconquest.carcosa.lib.ListResult
 import io.reconquest.carcosa.lib.Repo
 import io.reconquest.carcosa.lib.Token
-import io.reconquest.carcosa.ui.main.AuditEvent
-import io.reconquest.carcosa.ui.main.AuditLevel
 import io.reconquest.carcosa.ui.main.MainScreen
 import java.nio.file.Paths
 
@@ -22,7 +20,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var session: Session
 
     private val repos = mutableStateListOf<Repo>()
-    private val auditEvents = mutableStateListOf<AuditEvent>()
 
     private var loading by mutableStateOf(true)
     private var syncing by mutableStateOf(false)
@@ -34,7 +31,6 @@ class MainActivity : AppCompatActivity() {
         session = Session(this, carcosa) {
             repos.clear()
             loading = false
-            audit("session", "expired; native state destroyed", AuditLevel.Warning)
         }
 
         if (!initCarcosa()) {
@@ -50,13 +46,12 @@ class MainActivity : AppCompatActivity() {
                 loading = loading,
                 syncing = syncing,
                 error = error,
-                auditEvents = auditEvents,
+                onReload = { list() },
                 onSync = { sync() },
                 onAddRepo = { gotoRepoActivity(null) },
                 onSettings = { gotoSettingsActivity() },
                 onAbout = { gotoAboutActivity() },
                 onUnlockRepo = { repo -> gotoRepoActivity(repo) },
-                onViewToken = { token -> viewToken(token) },
                 onCopyToken = { token -> copyToken(token) },
             )
         }
@@ -81,7 +76,6 @@ class MainActivity : AppCompatActivity() {
 
         val pin = intent.getStringExtra("pin")
         if (pin == null) {
-            audit("auth", "missing session pin; redirecting to biometric gate", AuditLevel.Warning)
             startActivity(Intent(this, LoginActivity::class.java))
             finish()
             return false
@@ -96,31 +90,23 @@ class MainActivity : AppCompatActivity() {
             return false
         }
 
-        audit("auth", "native vault state initialized", AuditLevel.Success)
         return true
     }
 
     fun list() {
         loading = true
         error = null
-        audit("list", "scanning connected repositories", AuditLevel.Info)
 
         Thread {
             val list: Maybe<ListResult> = carcosa.list()
             runOnUiThread {
+                if (isFinishing || isDestroyed || !carcosa.hasState()) return@runOnUiThread
                 loading = false
                 if (list.error != null) {
                     error = list.error
-                    audit("list", list.error, AuditLevel.Error)
-                    FatalErrorDialog(this, list.error).show()
                 } else {
                     repos.clear()
                     repos.addAll(list.result.repos.orEmpty())
-                    audit(
-                        "list",
-                        "loaded ${list.result.repos.size} repositories",
-                        AuditLevel.Success,
-                    )
                 }
             }
         }.start()
@@ -133,25 +119,19 @@ class MainActivity : AppCompatActivity() {
 
         syncing = true
         error = null
-        audit("sync", "sync started", AuditLevel.Info)
 
         Thread {
             val sync = carcosa.sync()
             runOnUiThread {
+                if (isFinishing || isDestroyed || !carcosa.hasState()) return@runOnUiThread
                 syncing = false
                 if (sync.error != null) {
                     error = sync.error
-                    audit("sync", sync.error, AuditLevel.Error)
                 } else {
-                    audit("sync", "sync completed", AuditLevel.Success)
                     list()
                 }
             }
         }.start()
-    }
-
-    private fun viewToken(token: Token) {
-        audit("decrypt", "view ${token.name ?: "secret"}", AuditLevel.Info)
     }
 
     private fun copyToken(token: Token) {
@@ -160,14 +140,6 @@ class MainActivity : AppCompatActivity() {
             (token.payload ?: "").trim(),
             "Secret copied to clipboard.",
         )
-        audit("copy", token.name ?: "secret", AuditLevel.Success)
-    }
-
-    private fun audit(type: String, message: String, level: AuditLevel) {
-        auditEvents += AuditEvent(type = type, message = message, level = level)
-        if (auditEvents.size > 200) {
-            auditEvents.removeRange(0, auditEvents.size - 200)
-        }
     }
 
     fun gotoRepoActivity(repo: Repo?) {

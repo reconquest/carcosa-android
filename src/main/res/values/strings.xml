@@ -2,4 +2,8 @@
 <resources>
     <string name="drawer_open">Open navigation drawer</string>
     <string name="drawer_close">Close navigation drawer</string>
+    <plurals name="secret_count">
+        <item quantity="one">%d secret</item>
+        <item quantity="other">%d secrets</item>
+    </plurals>
 </resources>

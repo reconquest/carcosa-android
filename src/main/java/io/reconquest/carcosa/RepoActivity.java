@@ -124,7 +124,7 @@ public class RepoActivity extends AppCompatActivity {
     });
 
     Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar_repo);
-    toolbar.setTitle(repo.id == null ? "Add Repository" : "Unlock Repository");
+    toolbar.setTitle(repo.id == null ? "Connect repository" : "Unlock repository");
     setSupportActionBar(toolbar);
     getSupportActionBar().setDisplayHomeAsUpEnabled(true);
   }
@@ -252,9 +252,10 @@ public class RepoActivity extends AppCompatActivity {
           ui.show(R.id.repo_error);
         } else {
           repo.id = connect.result.id;
+          ui.ui(() -> getSupportActionBar().setTitle("Unlock repository"));
           ui.hide(R.id.repo_connect_progress_panel);
           ui.hide(R.id.repo_connect);
-          ui.text(R.id.repo_stat, "%d secret tokens available.", connect.result.tokens);
+          ui.text(R.id.repo_stat, "Secrets available: %d", connect.result.tokens);
           ui.disableHelp(R.id.repo_address_panel);
           ui.disableHelp(R.id.repo_token_filter_panel);
           ui.disable(R.id.repo_ssh_key_label);
@@ -294,6 +295,7 @@ public class RepoActivity extends AppCompatActivity {
     public void onClick(View v) {
       ui.disable(R.id.repo_master_password);
       ui.disable(R.id.repo_unlock);
+      ui.text(R.id.repo_unlock, "Unlocking…");
       ui.hide(R.id.repo_error);
       ((TextInputLayout) findViewById(R.id.repo_master_password_panel)).setError(null);
 
@@ -302,6 +304,7 @@ public class RepoActivity extends AppCompatActivity {
 
       new Thread(() -> {
         Maybe<UnlockResult> unlock = carcosa.unlock(repo.id, key, filter, true);
+        ui.ui(() -> ui.text(R.id.repo_unlock, "Unlock"));
         if (unlock.error != null) {
           ui.text(R.id.repo_error, unlock.error);
           ui.show(R.id.repo_error);

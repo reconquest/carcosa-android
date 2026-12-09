@@ -18,8 +18,8 @@ and applies a lockout after repeated failures. On success it starts
 `MainActivity` creates the Java `Carcosa` facade and initializes native
 state when `hasState()` is false. If the PIN extra is missing and there
 is no native state, it returns to login. After init it lists repos on a
-worker thread, builds a `SecretsList`, and provides navigation to repo,
-settings, and about screens.
+worker thread and displays the results in the Compose `MainScreen`. The
+menu provides navigation to repository, settings, and about screens.
 
 `RepoActivity` has two modes. With no repo extra it connects a new repo,
 optionally generating an SSH key first. With an existing repo extra it
@@ -82,14 +82,11 @@ Use the same wrapper pattern when adding screens with a top toolbar.
 
 ## List rendering
 
-`SecretsList` flattens repos and their tokens into one adapter. Repo
-rows show sync status and an unlock action when a repo is locked. Token
-rows show either parsed `resource`/`login` fields or the full token name
-when parsing produced no resource.
-
-Search filtering only changes token row view types. Repo headers remain
-in the flattened list, and hidden token rows are represented by empty
-views rather than removing items from the adapter.
+The Compose list groups secrets under their repository on phones. On wide
+screens, selecting a repository displays its secrets alongside the list.
+Locked repositories offer Unlock instead of showing a secret count. The
+search field filters secret names across unlocked repositories, never payloads.
+View and Copy are separate buttons; typing a name does not execute an action.
 
 Viewing a token opens an alert dialog with the payload. Copying a token
 puts the trimmed payload on the Android clipboard and shows a toast.
@@ -99,11 +96,11 @@ payloads are secret material.
 ## Error handling
 
 Recoverable native errors arrive as `Maybe.error`. Screens either show a
-fatal dialog, an inline repo error panel, or a sync alert depending on
+fatal dialog or an inline error depending on
 whether the user can continue on the current screen.
 
 `FatalErrorDialog` is reserved for conditions that leave the app unable
-to proceed, such as failed native init, a corrupt PIN wrapper, or a
-native list error on the main screen. Inline errors are better when the
+to proceed, such as failed native init or a corrupt PIN wrapper. A list failure
+with no repositories displayed offers Retry. Inline errors are better when the
 user can edit input and retry, such as connect, unlock, or PIN fallback
 failures.
