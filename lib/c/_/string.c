@@ -63,8 +63,10 @@ jstring string_to_jstring(JNIEnv *env, string string) {
 
   jbyteArray j_byte_array = (*env)->NewByteArray(env, string.length);
 
-  (*env)->SetByteArrayRegion(env, j_byte_array, 0, string.length,
-                             (jbyte *)string.data);
+  if (string.length > 0) {
+    (*env)->SetByteArrayRegion(env, j_byte_array, 0, string.length,
+                               (jbyte *)string.data);
+  }
 
   jstring j_string = (jstring)(*env)->NewObject(
       env, j_string_class, j_string_new, j_byte_array,
@@ -79,8 +81,10 @@ jstring string_to_jstring(JNIEnv *env, string string) {
 jbyteArray string_to_jbytes(JNIEnv *env, string string) {
   jbyteArray j_byte_array = (*env)->NewByteArray(env, string.length);
 
-  (*env)->SetByteArrayRegion(env, j_byte_array, 0, string.length,
-                             (jbyte *)string.data);
+  if (string.length > 0) {
+    (*env)->SetByteArrayRegion(env, j_byte_array, 0, string.length,
+                               (jbyte *)string.data);
+  }
   return j_byte_array;
 }
 
@@ -90,8 +94,6 @@ void string_release(JNIEnv *env, string string) {
                                      (jbyte *)string.data, JNI_ABORT);
     (*env)->DeleteLocalRef(env, string._j_byte_array);
   } else {
-    if (string.length > 0) {
-      free(string.data);
-    }
+    free(string.data);
   }
 }

@@ -6,7 +6,12 @@ import "C"
 
 //export Sync
 func Sync() C.error {
-	err := state.Sync()
+	session := state.Load()
+	if session == nil {
+		return CError(errSessionExpired)
+	}
+
+	err := session.Sync()
 	if err != nil {
 		return CError(err)
 	}

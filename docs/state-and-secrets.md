@@ -68,8 +68,8 @@ After a successful sync it updates the repo's sync date and stats in
 `config.json`.
 
 A sync error aborts the whole operation and returns the first error to
-Java. The main screen then shows an error dialog and does not refresh
-the list from partial results.
+Java. The main screen shows it inline and does not refresh the list
+from partial results.
 
 ## Unlocking and cache
 
@@ -80,8 +80,7 @@ for failures in IO, parsing, git/carcosa operations, or cache writes.
 
 Current behavior always caches a master password that decrypts at least
 one secret. The `cache` argument crosses Java, C, and Go, but the Go
-state does not consult it. This matches the current UI: the cache
-checkbox is checked and disabled.
+state does not consult it. The unlock form discloses this behavior rather than offering a cache toggle.
 
 The cache is created with `cache.New(vault.New(repoDir, pin),
 &crypto.DefaultCore)`. The vault implementation supplies file IO and

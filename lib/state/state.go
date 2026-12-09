@@ -242,6 +242,13 @@ func (state *State) list() ([]*Repo, error) {
 	err := filepath.Walk(
 		state.getReposDir(),
 		func(path string, info os.FileInfo, err error) error {
+			if err != nil {
+				if path == state.getReposDir() && os.IsNotExist(err) {
+					return nil
+				}
+				return err
+			}
+
 			if path == state.getReposDir() {
 				return nil
 			}

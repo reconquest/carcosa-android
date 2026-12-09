@@ -7,7 +7,7 @@
 #include "state.h"
 
 extern error Init(init_in);
-extern int HasState();
+extern bool HasState();
 extern void Destroy();
 
 JNIEXPORT jobject JNICALL Java_io_reconquest_carcosa_lib_Carcosa_init(
@@ -21,6 +21,7 @@ JNIEXPORT jobject JNICALL Java_io_reconquest_carcosa_lib_Carcosa_init(
   error err = Init(in);
 
   string_release(env, in.root);
+  string_release(env, in.pin);
 
   return j_maybe_void(env, err);
 }

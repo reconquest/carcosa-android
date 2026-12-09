@@ -10,7 +10,7 @@ typedef struct {
   int length;
   char *data;
 
-  jbyteArray *_j_byte_array;
+  jbyteArray _j_byte_array;
 } string;
 
 string string_from_bytes(char *bytes);

@@ -43,9 +43,8 @@ with the TTL stored in shared preferences.
 
 When a session expires, `Session` calls `carcosa.destroy()` when it has
 a facade, optionally runs a `SessionResetter`, and starts
-`LoginActivity`. `MainActivity` uses the resetter to replace the current
-secrets adapter with an empty one before leaving the screen, so unlocked
-secrets are not left visible during the transition.
+`LoginActivity` in a cleared task. `MainActivity` clears the repository
+list before leaving so Back cannot return to unlocked secrets.
 
 ## Threading
 
@@ -53,13 +52,10 @@ Native calls that can touch git, network, or key generation should run
 on a worker thread:
 
 - initial list in `MainActivity`;
-- sync through `SyncThread`;
+- sync and list refresh in `MainActivity`;
 - SSH key generation in `RepoActivity.KeygenThread`;
-- repo connect in `RepoActivity.ConnectButton.ConnectThread`.
-
-`RepoActivity.UnlockButton` currently calls `carcosa.unlock()` directly
-from the click handler. If unlock work becomes slower or starts doing
-network or git IO, move it to a worker and post updates through `UI`.
+- repo connect in `RepoActivity.ConnectButton.ConnectThread`;
+- master-password validation in `RepoActivity.UnlockButton`.
 
 ## UI helper contract
 

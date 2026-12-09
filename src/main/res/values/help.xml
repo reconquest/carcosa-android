@@ -1,29 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="help_address"><![CDATA[
-        Specify repository address without protocol prefix in simple form:
-        domain followed by path (e.g. github.com/reconquest/secrets).
+        Enter the host and path without git:// or ssh://.
     ]]></string>
 
     <string name="help_ssh_key"><![CDATA[
-        Copy generated SSH public key and paste it in the repository\'s hosting
-        platform settings (e.g. add it as read-only deploy key).
+        Add the public key to your repository as a read-only deploy key.
     ]]></string>
 
     <string name="help_tokens_filter"><![CDATA[
-        Each token will be matched against specified regexp to extract resource
-        (e.g. site domain) and login to display them in the secrets list.
-        Two named groups are used for this purpose: (?P<resource>) and (?P<login>).
-        If no match can be found, then full token name will be used.
+        Use named groups resource and login to label matching secrets. Other secrets keep their full names.
     ]]></string>
 
     <string name="help_master_password_cache"><![CDATA[
-        Master password will be securely stored on the device in encrypted
-        form which is accessible only by using your fingerprint data.
+        The master password is stored encrypted on this device. Unlock Carcosa to use it again.
     ]]></string>
 
     <string name="help_session_ttl"><![CDATA[
-        When app goes to background your biometric session will expire after specified amount of seconds.
+        Carcosa locks after this many seconds in the background.
     ]]></string>
 
     <string name="about"><![CDATA[

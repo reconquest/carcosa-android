@@ -6,13 +6,16 @@ package main
 import "C"
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
+	"sync/atomic"
 
 	lib_state "github.com/reconquest/carcosa-android/lib/state"
 )
 
-var state *lib_state.State
+var state atomic.Pointer[lib_state.State]
+var errSessionExpired = errors.New("session expired; unlock Carcosa again")
 
 //export Init
 func Init(in C.init_in) C.error {
@@ -28,19 +31,17 @@ func Init(in C.init_in) C.error {
 		0644,
 	)
 
-	state = lib_state.NewState(root, pin)
+	state.Store(lib_state.NewState(root, pin))
 
 	return CError(nil)
 }
 
 //export HasState
 func HasState() C.bool {
-	return state != nil
+	return state.Load() != nil
 }
 
 //export Destroy
 func Destroy() {
-	if state != nil {
-		state = nil
-	}
+	state.Store(nil)
 }

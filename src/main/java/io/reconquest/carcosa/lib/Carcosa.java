@@ -21,7 +21,7 @@ public class Carcosa implements Serializable {
 
   public native Maybe<ConnectResult> connect(RepoConfig repoConfig, SSHKey sshKey);
 
-  public native Maybe<UnlockResult> unlock(String id, String key, String filter, Boolean cache);
+  public native Maybe<UnlockResult> unlock(String id, String key, String filter, boolean cache);
 
   public native Maybe<ListResult> list();
 }

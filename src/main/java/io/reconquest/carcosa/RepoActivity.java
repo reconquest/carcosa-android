@@ -45,6 +45,14 @@ public class RepoActivity extends AppCompatActivity {
 
     session = new Session(this, carcosa, null);
 
+    if (carcosa == null || !carcosa.hasState()) {
+      Intent login = new Intent(this, LoginActivity.class);
+      login.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+      startActivity(login);
+      finish();
+      return;
+    }
+
     if (repo != null) {
       ui.text(R.id.repo_address, repo.config.address);
       ui.text(R.id.repo_token_namespace, repo.config.namespace);
@@ -92,11 +100,7 @@ public class RepoActivity extends AppCompatActivity {
 
     ui.onEdit(R.id.repo_address, new UI.OnTextChangedListener() {
       public void onTextChanged(CharSequence chars, int start, int count, int after) {
-        if (chars.toString().length() == 0) {
-          ui.disable(R.id.repo_connect);
-        } else {
-          ui.enable(R.id.repo_connect);
-        }
+        updateConnectButton();
       }
     });
 
@@ -169,18 +173,34 @@ public class RepoActivity extends AppCompatActivity {
     }
   }
 
+  private boolean generatingKey;
+
+  private void updateConnectButton() {
+    boolean needsKey = ((RadioButton) findViewById(R.id.repo_protocol_ssh)).isChecked();
+    if (!findViewById(R.id.repo_address).isEnabled() || ui.text(R.id.repo_address).trim().isEmpty() || (needsKey && repo.sshKey == null)) {
+      ui.disable(R.id.repo_connect);
+    } else {
+      ui.enable(R.id.repo_connect);
+    }
+  }
+
   public class ProtocolSelect implements OnCheckedChangeListener {
     public void onCheckedChanged(RadioGroup group, int checkedId) {
-      RadioButton button = (RadioButton) findViewById(checkedId);
-
-      if (button.getText().equals("ssh")) {
+      if (repo.id != null) return;
+      if (checkedId == R.id.repo_protocol_ssh) {
         ui.show(R.id.repo_ssh_key_panel);
         ui.show(R.id.repo_ssh_key_help);
-        new KeygenThread().start();
+        if (repo.sshKey == null && !generatingKey) {
+          generatingKey = true;
+          ui.disable(R.id.repo_ssh_key_copy);
+          ui.show(R.id.repo_ssh_key_generate_progress_panel);
+          new KeygenThread().start();
+        }
       } else {
         ui.hide(R.id.repo_ssh_key_panel);
         ui.hide(R.id.repo_ssh_key_help);
       }
+      updateConnectButton();
     }
 
     public void onNothingSelected(AdapterView<?> parent) {}
@@ -204,27 +224,25 @@ public class RepoActivity extends AppCompatActivity {
 
   class KeygenThread extends Thread implements Runnable {
     public void run() {
-      ui.disable(R.id.repo_ssh_key_copy);
-      ui.hide(R.id.repo_ssh_key_fingerprint_panel);
-      ui.show(R.id.repo_ssh_key_generate_progress_panel);
-
       Maybe<SSHKey> keygen = carcosa.keygen();
-
-      ui.hide(R.id.repo_ssh_key_generate_progress_panel);
-
-      if (keygen.error != null) {
-        ui.text(R.id.repo_error, keygen.error);
-        ui.show(R.id.repo_error);
-      } else {
-        ui.text(R.id.repo_ssh_key_fingerprint_left, keygen.result.fingerprint.substring(0, 5));
-        ui.text(R.id.repo_ssh_key_fingerprint_right, keygen.result.fingerprint.substring(
-            keygen.result.fingerprint.length() - 5));
-        ui.enable(R.id.repo_ssh_key_copy);
-        ui.show(R.id.repo_ssh_key_fingerprint_panel);
-        ui.show(R.id.repo_ssh_key_copy);
-
-        repo.sshKey = keygen.result;
-      }
+      runOnUiThread(() -> {
+        if (isFinishing() || isDestroyed()) return;
+        generatingKey = false;
+        ui.hide(R.id.repo_ssh_key_generate_progress_panel);
+        if (keygen.error != null) {
+          ui.text(R.id.repo_error, keygen.error);
+          ui.show(R.id.repo_error);
+        } else {
+          repo.sshKey = keygen.result;
+          String fingerprint = repo.sshKey.fingerprint;
+          ui.text(R.id.repo_ssh_key_fingerprint_left, fingerprint.substring(0, 5));
+          ui.text(R.id.repo_ssh_key_fingerprint_right, fingerprint.substring(fingerprint.length() - 5));
+          ui.enable(R.id.repo_ssh_key_copy);
+          ui.show(R.id.repo_ssh_key_fingerprint_panel);
+          ui.show(R.id.repo_ssh_key_copy);
+        }
+        updateConnectButton();
+      });
     }
   }
 
@@ -237,7 +255,7 @@ public class RepoActivity extends AppCompatActivity {
       }
 
       public void run() {
-        Maybe<ConnectResult> connect = carcosa.connect(config, repo.sshKey);
+        Maybe<ConnectResult> connect = carcosa.connect(config, "ssh".equals(config.protocol) ? repo.sshKey : null);
         if (connect.error != null) {
           ui.enable(R.id.repo_protocol_label);
           ui.enable(R.id.repo_protocol_git);
@@ -315,12 +333,12 @@ public class RepoActivity extends AppCompatActivity {
             ui.enable(R.id.repo_master_password);
             ui.enable(R.id.repo_unlock);
             ui.ui(() -> ((TextInputLayout) findViewById(R.id.repo_master_password_panel))
-                .setError("Master password is invalid!"));
+                .setError("No secrets unlocked with this password."));
           } else {
             ui.hide(R.id.repo_master_password_cache_help);
             ui.hide(R.id.repo_unlock_panel);
             ui.show(R.id.repo_unlock_done_panel);
-            ui.text(R.id.repo_unlock_done_stat, "%d tokens unlocked!", unlock.result.tokens);
+            ui.text(R.id.repo_unlock_done_stat, "Secrets unlocked: %d", unlock.result.tokens);
           }
         }
       }).start();

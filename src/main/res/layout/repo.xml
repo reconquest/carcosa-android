@@ -5,7 +5,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#030406"
+    android:background="?attr/colorSurface"
     android:orientation="vertical"
     tools:context=".RepoActivity">
 
@@ -14,15 +14,15 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:background="?attr/colorPrimary">
+        android:background="?attr/colorSurface">
 
         <androidx.appcompat.widget.Toolbar
             android:id="@+id/toolbar_repo"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            android:background="?attr/colorPrimary"
-            app:titleTextColor="#000000"
-            app:navigationIconTint="#000000" />
+            android:background="?attr/colorSurface"
+            app:titleTextColor="?attr/colorOnSurface"
+            app:navigationIconTint="?attr/colorOnSurface" />
 
     </LinearLayout>
 
@@ -51,7 +51,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="10dp"
                     android:hint="Address"
-                    android:inputType="textWebEmailAddress" />
+                    android:inputType="textUri" />
 
             </com.google.android.material.textfield.TextInputLayout>
 
@@ -93,8 +93,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="16dp"
                 android:layout_marginRight="16dp"
-                android:background="@drawable/cyber_panel"
-                android:paddingLeft="28dp"
+                android:paddingLeft="0dp"
                 android:paddingTop="10dp"
                 android:paddingBottom="12dp"
                 android:visibility="gone"
@@ -113,7 +112,7 @@
                         android:id="@+id/repo_ssh_key_label"
                         android:layout_height="wrap_content"
                         android:layout_width="wrap_content"
-                        android:text="SSH Key:" />
+                        android:text="Public key:" />
 
                     <LinearLayout
                         android:id="@+id/repo_ssh_key_generate_progress_panel"
@@ -168,12 +167,14 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/repo_ssh_key_copy"
+                        android:enabled="false"
+                        android:visibility="gone"
                         android:paddingTop="0dp"
                         android:paddingBottom="0dp"
-                        android:layout_height="34dp"
+                        android:layout_height="48dp"
                         android:layout_width="64dp"
                         android:layout_marginLeft="8dp"
-                        android:text="copy"
+                        android:text="Copy"
                         style="@style/Widget.Material3.Button.TextButton" />
 
                 </LinearLayout>
@@ -194,7 +195,9 @@
                 android:id="@+id/repo_advanced"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginLeft="4dp"
+                android:layout_marginLeft="16dp"
+                android:minHeight="48dp"
+                android:gravity="center_vertical"
                 android:layout_marginRight="16dp"
                 android:orientation="horizontal"
                 app:layout_constraintTop_toBottomOf="@id/repo_ssh_key_panel">
@@ -218,7 +221,6 @@
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="16dp"
                 android:layout_marginRight="16dp"
-                android:background="@drawable/cyber_panel"
                 android:orientation="vertical"
                 android:paddingLeft="10dp"
                 android:paddingRight="10dp"
@@ -230,7 +232,7 @@
                     android:layout_height="wrap_content"
                     style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:layout_marginTop="4dp"
-                    android:hint="Tokens namespace">
+                    android:hint="Token namespace">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/repo_token_namespace"
@@ -249,7 +251,7 @@
                     android:layout_marginTop="8dp"
                     android:layout_marginBottom="8dp"
                     app:helperText="@string/help_tokens_filter"
-                    android:hint="Tokens filter">
+                    android:hint="Token name pattern">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/repo_token_filter"
@@ -269,7 +271,6 @@
                 android:layout_marginRight="16dp"
                 android:layout_marginTop="12dp"
                 android:layout_marginBottom="8dp"
-                android:background="@drawable/cyber_prompt_panel"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:padding="10dp"
@@ -297,8 +298,8 @@
                 android:paddingBottom="12dp"
                 android:layout_height="wrap_content"
                 android:layout_width="match_parent"
-                android:background="@drawable/cyber_error_panel"
-                android:textColor="#FF355E"
+                android:textColor="?attr/colorError"
+                android:accessibilityLiveRegion="polite"
                 android:visibility="gone"
                 style="@style/TextAppearance.AppCompat.Small"
                 app:layout_constraintTop_toBottomOf="@id/repo_connect_progress_panel" />
@@ -321,7 +322,6 @@
                 android:layout_marginLeft="16dp"
                 android:layout_marginRight="16dp"
                 android:layout_marginTop="16dp"
-                android:background="@drawable/cyber_panel"
                 android:orientation="vertical"
                 android:paddingTop="14dp"
                 android:paddingBottom="14dp"
@@ -348,7 +348,7 @@
                         android:id="@+id/repo_connected_text"
                         android:layout_height="wrap_content"
                         android:layout_width="wrap_content"
-                        android:text="Repository successfully connected!"
+                        android:text="Repository connected"
                         style="@style/Green" />
                 </LinearLayout>
 
@@ -375,16 +375,6 @@
                         android:hint="Master password" />
 
                 </com.google.android.material.textfield.TextInputLayout>
-
-                <CheckBox
-                    android:id="@+id/repo_master_password_cache"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="-4dp"
-                    android:layout_marginLeft="20dp"
-                    android:text="Cache master password"
-                    android:enabled="false"
-                    android:checked="true" />
 
                 <TextView
                     android:id="@+id/repo_master_password_cache_help"
@@ -413,7 +403,6 @@
                 android:layout_marginLeft="16dp"
                 android:layout_marginRight="16dp"
                 android:layout_marginTop="16dp"
-                android:background="@drawable/cyber_success_panel"
                 android:gravity="center_vertical"
                 android:orientation="vertical"
                 android:paddingTop="14dp"

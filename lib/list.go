@@ -10,7 +10,12 @@ import (
 
 //export List
 func List(in C.list_in, out *C.list_out) C.error {
-	repos, err := state.List()
+	session := state.Load()
+	if session == nil {
+		return CError(errSessionExpired)
+	}
+
+	repos, err := session.List()
 	if err != nil {
 		return CError(err)
 	}

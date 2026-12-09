@@ -23,8 +23,13 @@ jobject j_list_out(JNIEnv *env, list_out out) {
   jobject j_repo_list = j_list_new(env);
 
   for (int i = 0; i < out.repos.length; i++) {
+    if ((*env)->PushLocalFrame(env, 32) < 0) {
+      return NULL;
+    }
     j_list_add(env, j_repo_list, j_repo(env, out.repos.data[i]));
+    (*env)->PopLocalFrame(env, NULL);
   }
+  free(out.repos.data);
 
   j_object_set(env, j_list_out, "repos", class_ArrayListL, j_repo_list);
 
@@ -38,6 +43,10 @@ Java_io_reconquest_carcosa_lib_Carcosa_list(JNIEnv *env, jobject this) {
   list_out out;
 
   error err = List(in, &out);
+
+  if (err.is_error) {
+    return j_maybe_void(env, err);
+  }
 
   return j_maybe(env, j_list_out(env, out), err);
 }

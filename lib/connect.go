@@ -10,6 +10,11 @@ import (
 
 //export Connect
 func Connect(in C.connect_in, out *C.connect_out) C.error {
+	session := state.Load()
+	if session == nil {
+		return CError(errSessionExpired)
+	}
+
 	var (
 		protocol = GoString(in.config.protocol)
 		address  = GoString(in.config.address)
@@ -27,7 +32,7 @@ func Connect(in C.connect_in, out *C.connect_out) C.error {
 		}
 	}
 
-	config, err := state.Connect(protocol, address, ns, filter, key)
+	config, err := session.Connect(protocol, address, ns, filter, key)
 	if err != nil {
 		return CError(err)
 	}

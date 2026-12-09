@@ -37,10 +37,10 @@ public class Session {
     final long seconds = preferences.getLong(
         CarcosaApplication.SESSION_TTL_KEY, CarcosaApplication.SESSION_TTL_VALUE_DEFAULT);
 
-    Date expireDate = new Date(pauseDate.getTime() + (seconds * 1000));
-    Date now = new Date();
+    long elapsed = new Date().getTime() - pauseDate.getTime();
+    paused = false;
 
-    if (now.after(expireDate)) {
+    if (elapsed > java.util.concurrent.TimeUnit.SECONDS.toMillis(seconds)) {
       if (carcosa != null) {
         carcosa.destroy();
       }
@@ -50,6 +50,7 @@ public class Session {
       }
 
       Intent intent = new Intent(context, LoginActivity.class);
+      intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
       context.startActivity(intent);
     }
   }

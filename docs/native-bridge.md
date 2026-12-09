@@ -87,10 +87,9 @@ native state. The Go package holds a single process-global `*State`,
 and Java checks or changes that singleton through `hasState()`,
 `init()`, and `destroy()`.
 
-Because the state is global, exported Go functions assume `Init()` has
-succeeded. If a future feature can call native code before login, it
-must either initialize state first or add explicit nil-state handling at
-the exported boundary.
+List, sync, connect, and unlock load the current state once per call.
+If the session has been destroyed, they return an error instead of
+dereferencing a nil pointer.
 
 ## Logging
 

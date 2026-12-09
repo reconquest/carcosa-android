@@ -2,9 +2,9 @@ package io.reconquest.carcosa;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.content.SharedPreferences.Editor;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.EditText;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import io.reconquest.carcosa.lib.Carcosa;
@@ -28,6 +28,7 @@ public class SettingsActivity extends AppCompatActivity {
     loadPreferences();
 
     ui.hide(R.id.settings_saved);
+    ui.onEdit(R.id.session_ttl, (chars, start, count, after) -> ui.hide(R.id.settings_saved));
     ui.onClick(R.id.save, (View v) -> {
       updatePreferences();
     });
@@ -61,20 +62,15 @@ public class SettingsActivity extends AppCompatActivity {
   private void updatePreferences() {
     String sessionTTL = ui.text(R.id.session_ttl);
 
-    Editor editor = preferences.edit();
-    editor.putLong(
-        CarcosaApplication.SESSION_TTL_KEY,
-        toLong(sessionTTL, CarcosaApplication.SESSION_TTL_VALUE_DEFAULT));
-    editor.commit();
-
-    ui.show(R.id.settings_saved);
-  }
-
-  private Long toLong(String value, Long defaultValue) {
+    long seconds;
     try {
-      return Long.parseLong(value);
+      seconds = Long.parseLong(sessionTTL);
     } catch (NumberFormatException e) {
-      return defaultValue;
+      ((EditText) findViewById(R.id.session_ttl)).setError("Enter a timeout in whole seconds.");
+      return;
     }
+
+    preferences.edit().putLong(CarcosaApplication.SESSION_TTL_KEY, seconds).apply();
+    ui.show(R.id.settings_saved);
   }
 }

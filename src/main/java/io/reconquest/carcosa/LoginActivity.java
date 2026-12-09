@@ -78,7 +78,7 @@ public class LoginActivity extends AppCompatActivity {
     super.onResume();
 
     if (pinFallback) {
-      renderPinFallbackState();
+      if (!prompt) renderPinFallbackState();
       return;
     }
 
@@ -99,8 +99,8 @@ public class LoginActivity extends AppCompatActivity {
     ui.hide(R.id.pin_form);
     ui.hide(R.id.login);
     ui.show(R.id.login_progress);
-    ui.text(R.id.login, "AUTHENTICATE");
-    ui.text(R.id.login_status, "encrypted pin cache requires live biometric session");
+    ui.text(R.id.login, "Unlock");
+    ui.text(R.id.login_status, "Use biometrics to unlock your repositories.");
 
     if (getPinFile().exists()) {
       this.decryptPin();
@@ -127,6 +127,7 @@ public class LoginActivity extends AppCompatActivity {
     Intent intent = new Intent(this, MainActivity.class);
     intent.putExtra("pin", pin);
     startActivity(intent);
+    finish();
   }
 
   private Goldfinger.PromptParams buildPromptParams() {
@@ -206,6 +207,7 @@ public class LoginActivity extends AppCompatActivity {
             writeEncryptedPin(result.value());
           } catch (IOException e) {
             onFatalError(e);
+            return;
           }
 
           switchActivity(pin);
@@ -235,7 +237,7 @@ public class LoginActivity extends AppCompatActivity {
     ui.hide(R.id.login_progress);
     ui.show(R.id.pin_form);
     ui.show(R.id.login);
-    ui.text(R.id.login_status, "biometric auth unavailable; numeric PIN fallback active");
+    ui.text(R.id.login_status, pinFallbackSetup ? "Create a PIN for this device." : "Unlock with your PIN.");
 
     renderPinFallbackState();
     ui.focus(R.id.pin_code);
@@ -254,9 +256,9 @@ public class LoginActivity extends AppCompatActivity {
     if (pinFallbackSetup) {
       ui.text(
           R.id.pin_hint,
-          "Create a numeric PIN with at least %d digits. It will unlock this app on devices without biometrics.",
+          "Use at least %d digits.",
           FALLBACK_PIN_MIN_DIGITS);
-      ui.text(R.id.login, "CREATE PIN");
+      ui.text(R.id.login, "Create PIN");
       ui.show(R.id.pin_confirm);
       ui.enable(R.id.login);
       ui.enable(R.id.pin_code);
@@ -264,8 +266,8 @@ public class LoginActivity extends AppCompatActivity {
       return;
     }
 
-    ui.text(R.id.pin_hint, "Enter your carcosa PIN to unlock the local session cache.");
-    ui.text(R.id.login, "UNLOCK");
+    ui.hide(R.id.pin_hint);
+    ui.text(R.id.login, "Unlock");
     ui.hide(R.id.pin_confirm);
 
     long remaining = pinLockoutRemainingMillis();

@@ -5,7 +5,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#030406"
+    android:background="?attr/colorSurface"
     android:orientation="vertical"
     tools:context=".AboutActivity">
 
@@ -14,15 +14,15 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:background="?attr/colorPrimary">
+        android:background="?attr/colorSurface">
 
         <androidx.appcompat.widget.Toolbar
             android:id="@+id/toolbar_about"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            android:background="?attr/colorPrimary"
-            app:titleTextColor="#000000"
-            app:navigationIconTint="#000000" />
+            android:background="?attr/colorSurface"
+            app:titleTextColor="?attr/colorOnSurface"
+            app:navigationIconTint="?attr/colorOnSurface" />
 
     </LinearLayout>
 
@@ -33,17 +33,15 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_margin="16dp"
-            android:background="@drawable/cyber_panel"
             android:autoLink="web"
-            android:fontFamily="monospace"
             android:paddingLeft="20dp"
             android:paddingTop="16dp"
             android:paddingRight="20dp"
             android:paddingBottom="16dp"
             android:text="@string/about"
-            android:textColor="#00E5FF"
-            style="@style/HelperText" />
+            android:textColor="?attr/colorOnSurface"
+            android:textColorLink="?attr/colorPrimary"
+            style="@style/TextAppearance.Material3.BodyLarge" />
 
     </ScrollView>
 </LinearLayout>

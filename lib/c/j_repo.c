@@ -44,8 +44,13 @@ jobject j_repo(JNIEnv *env, repo repo) {
   jobject j_repo_tokens = j_list_new(env);
 
   for (int i = 0; i < repo.tokens.length; i++) {
+    if ((*env)->PushLocalFrame(env, 32) < 0) {
+      return NULL;
+    }
     j_list_add(env, j_repo_tokens, j_token(env, repo.tokens.data[i]));
+    (*env)->PopLocalFrame(env, NULL);
   }
+  free(repo.tokens.data);
 
   j_object_set(env, j_repo, "tokens", class_ArrayListL, j_repo_tokens);
 
